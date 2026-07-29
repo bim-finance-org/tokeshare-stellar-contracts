@@ -6,3 +6,7 @@ scripts/.env
 scripts/.env.*
 !scripts/.env.example
 scripts/.deploy-output.env
+
+# Internal design docs, preserved locally but not published.
+# Remove this line to include them in the repo.
+docs/reference/
