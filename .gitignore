@@ -1,0 +1,8 @@
+target/
+Cargo.lock.bak
+
+# Deployment secrets and outputs: one env file per network, none committed.
+scripts/.env
+scripts/.env.*
+!scripts/.env.example
+scripts/.deploy-output.env

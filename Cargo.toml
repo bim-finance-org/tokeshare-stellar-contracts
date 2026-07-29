@@ -1,0 +1,28 @@
+[workspace]
+resolver = "2"
+members = ["contracts/*"]
+
+[workspace.dependencies]
+soroban-sdk = "26"
+# OpenZeppelin Stellar Contracts. Pinned exactly: the extension composition in
+# `rwa_token` relies on API details (ContractType overrides, the RWA freeze
+# helpers) that are not covered by semver guarantees pre-1.0.
+stellar-tokens = "=0.7.2"
+stellar-access = "=0.7.2"
+stellar-contract-utils = "=0.7.2"
+stellar-macros = "=0.7.2"
+
+# Release profile tuned for small, deterministic Wasm contracts.
+# overflow-checks = true makes arithmetic overflow panic instead of wrapping —
+# essential for contracts that track ownership of a real-world asset and move
+# funds. Wasm size matters beyond speed: on mainnet, the upload fee is storage
+# rent proportional to the binary.
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true

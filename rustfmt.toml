@@ -1,0 +1,5 @@
+# Stable-only subset of the OpenZeppelin stellar-contracts style, so the code
+# here reads like the library it composes and `cargo fmt --check` passes in CI
+# without a nightly toolchain.
+use_small_heuristics = "Max"
+use_field_init_shorthand = true
