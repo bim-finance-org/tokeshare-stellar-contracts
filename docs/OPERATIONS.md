@@ -161,6 +161,75 @@ whole point of the roles being rotatable.
 
 ---
 
+## Revenue distributions
+
+One global **distributor** contract pays each asset's monthly USDC revenue to
+its holders (mainnet: `CD5G6SFEJZOIADCGKFNZ3HPX3RCHHUVBQLJG3XRMGE3ENNTGWKEDSYJE`).
+The nominal flow runs from the Tokeshare dashboard console, which does the
+whole cycle in one confirmed click:
+
+1. **snapshot** — every known holder's balance is re-read from the token
+   contract (the indexer only supplies the address set, never the amounts);
+2. **preview** — the exact payout table is shown before anything is signed.
+   This step is not optional ceremony: the Merkle root is irreversible once
+   published;
+3. **create_cycle** — deposits the USDC into the distributor and anchors the
+   root (32 bytes, whatever the holder count);
+4. **distribute_for** — pays every line in batches. Holders without a USDC
+   trustline are excluded from the batch (one failing transfer would abort the
+   whole transaction) and claim their line from the app instead, fees
+   sponsored.
+
+Facts the contract enforces, whatever the console does: a line pays out only
+with a valid Merkle proof; a holder is paid at most once per cycle;
+cumulative payouts never exceed the cycle's deposit; claims close at
+`expires_at`.
+
+### After the claim window
+
+`sweep` recovers whatever was never claimed (plus the sub-stroop rounding
+dust) and closes the cycle for good:
+
+```bash
+stellar contract invoke --id "$DISTRIBUTOR_ID" --source-account "$ADMIN_SECRET" "${NET[@]}" -- \
+  sweep --cycle_id 3 --to "$ADMIN_PUBLIC"
+```
+
+The operator can still settle a laggard with `distribute_for` after expiry —
+expiry closes self-service claims, not the operator's hand. The sweep closes
+both.
+
+### Storage upkeep
+
+Cycle entries live in persistent storage with ~30-day TTL bumps on every
+touch. A cycle with a long claim window and no activity must be re-extended
+before it is archived — anyone can call it, it moves no funds:
+
+```bash
+stellar contract invoke --id "$DISTRIBUTOR_ID" --source-account "$ADMIN_SECRET" "${NET[@]}" -- \
+  bump_cycle --cycle_id 3
+```
+
+### Inspecting a cycle
+
+```bash
+# total / claimed / root / snapshot ledger / expiry / swept
+stellar contract invoke --id "$DISTRIBUTOR_ID" --source-account "$ADMIN_SECRET" "${NET[@]}" -- \
+  cycle --cycle_id 3
+
+# has this holder been paid?
+stellar contract invoke --id "$DISTRIBUTOR_ID" --source-account "$ADMIN_SECRET" "${NET[@]}" -- \
+  is_paid --cycle_id 3 --holder G...
+```
+
+> ⚠️ Run admin actions (`set_price`, `set_fee_bps`, …) from the dashboard
+> console whenever one exists for it: the console journals them in the app
+> database, and that journal is what reconstructs price/fee history — the
+> sale contract emits no events, so a change made directly from the CLI is
+> invisible to the app's records.
+
+---
+
 ## Costs
 
 Storage rent dominates, and it is roughly 4× more expensive on mainnet.
@@ -170,8 +239,10 @@ Measured:
 |---|---|---|
 | upload the token wasm (37 453 B) | ~6 XLM | 26.78 XLM |
 | upload the sale wasm (11 721 B) | — | 14.98 XLM |
+| upload the distributor wasm (13 102 B) | — | ~14 XLM |
 | deploy an instance | ~0.25 XLM | ~0.09 XLM |
 | an allowlist / lifecycle call | ~0.01 XLM | ~0.03 XLM |
+| create_cycle / distribute_for batch | — | ~0.10 / ~0.03 XLM |
 
 The upload is paid **once per wasm**, not per asset. A second asset reuses the
 same hash and costs a fraction of an XLM.
