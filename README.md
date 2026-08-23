@@ -21,6 +21,7 @@ buyable share.
 |---|---|
 | [`contracts/rwa_token/`](contracts/rwa_token) | SEP-41 RWA token: allowlist, blocklist, cap, pause, freeze, burn |
 | [`contracts/sale/`](contracts/sale) | Fixed-price sale + buyback with a fee |
+| [`contracts/distributor/`](contracts/distributor) | Revenue distributor: Merkle-verified USDC payouts, push + claim |
 | [`scripts/`](scripts) | Deploy / allowlist / lifecycle pipeline (bash + stellar CLI) |
 | [`docs/ADDING-AN-ASSET.md`](docs/ADDING-AN-ASSET.md) | **How to tokenize a new asset**, step by step |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How the contracts are built and why |
@@ -29,7 +30,7 @@ buyable share.
 ## Quick start
 
 ```bash
-cargo test              # 50 tests (29 token + 21 sale)
+cargo test              # 73 tests (29 token + 21 sale + 23 distributor)
 stellar contract build  # -> target/wasm32v1-none/release/*.wasm
 ```
 
@@ -73,6 +74,38 @@ succeed. There is **no secondary market** — no order book, no peer listing.
 The sale also allowlists buyers automatically (when `auto_allow` is on and it
 holds the token's admin role), so compliance machinery exists without blocking
 ordinary purchases.
+
+## What the distributor does
+
+One global contract distributes each asset's monthly USDC revenue to its
+holders. A Soroban token has no on-chain holder registry, so the payout list is
+computed off-chain (an indexer maintains the holder set; every balance is
+re-read from the token contract) and anchored on-chain as a **Merkle root** —
+32 bytes per cycle, whatever the holder count.
+
+`create_cycle` deposits the cycle's USDC and publishes the root. Payouts then
+follow two paths, both verified against the root — the contract never trusts
+the server that computed the list:
+
+- **push** (nominal): the operator calls `distribute_for` with the payout
+  lines and their proofs — every holder with a USDC trustline is paid in one
+  go, and already-paid lines are skipped so batches can be retried safely;
+- **claim** (catch-up): a holder the push had to skip (no USDC trustline at
+  the time) claims their line themself once their account can receive USDC.
+
+A solvency guard caps a cycle's cumulative payouts at its deposit, so a
+miscomputed root can never draw on other cycles' funds. After `expires_at`,
+`sweep` recovers whatever was never paid and closes the cycle. The typed
+events (`cycle_created`, `paid`, `swept`) are the indexer's interface;
+`paid.pushed` distinguishes operator pushes from holder claims.
+
+The Merkle encoding is mirrored bit-for-bit by the TypeScript builder in the
+tokeshare app; both sides pin the same fixture root in their test suites, so
+either implementation drifting breaks its own tests
+([`contracts/distributor/src/merkle.rs`](contracts/distributor/src/merkle.rs)).
+
+Deploy with [`scripts/deploy-distributor.sh <network>`](scripts/deploy-distributor.sh)
+— one instance per network, serving every asset.
 
 ## Deployed instances
 
