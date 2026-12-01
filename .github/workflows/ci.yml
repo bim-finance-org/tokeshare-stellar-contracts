@@ -27,8 +27,11 @@ jobs:
       - name: Run tests
         run: cargo test
 
+      # The official action installs the released binary. Building the CLI from
+      # source with `cargo install` broke when the stable toolchain moved on
+      # (a pinned dependency no longer compiles), and took several minutes.
       - name: Install stellar-cli
-        run: cargo install --locked stellar-cli --version 26.0.0
+        uses: stellar/stellar-cli@v26.0.0
 
       - name: Build the contract wasms
         run: stellar contract build
