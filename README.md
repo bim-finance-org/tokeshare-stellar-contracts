@@ -26,6 +26,7 @@ buyable share.
 | [`docs/ADDING-AN-ASSET.md`](docs/ADDING-AN-ASSET.md) | **How to tokenize a new asset**, step by step |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How the contracts are built and why |
 | [`docs/OPERATIONS.md`](docs/OPERATIONS.md) | Running a live asset: compliance, pricing, buyback, funds |
+| [`docs/platform/`](docs/platform/README.md) | **The platform around the contracts**: architecture, compliance model, integrations (MoneyGram, alfredpay, Stellar Disbursement Platform, CCTP, Soroswap, Aquarius), public API, metrics, operations |
 
 ## Quick start
 

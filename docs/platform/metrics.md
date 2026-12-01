@@ -1,0 +1,86 @@
+# Metrics
+
+The platform publishes its figures at <https://tokeshare.co/stellar/metrics>
+and as JSON at `GET https://tokeshare.co/api/stellar/metrics`
+(see [api.md](api.md#metrics)).
+
+No figure is entered by hand. Each one is computed from data the indexer reads
+from the chain, and can be recomputed from the contracts listed in
+[README.md](README.md#mainnet-addresses). Figures cover Stellar mainnet only.
+
+## Definitions
+
+### Total value locked (TVL)
+
+The value of the shares held by investors, plus the liquidity held in
+secondary-market pools, in USDC.
+
+```
+TVL = Σ over assets ( shares held by investors × current share price )
+    + liquidity in pools
+```
+
+- **Shares held by investors** excludes the sale contract, the operator
+  account and liquidity venues. Unsold inventory is not value locked.
+- **Current share price** is read from the sale contract.
+- **Liquidity in pools** is reported as zero until the secondary market is
+  live and its pool reserves are indexed. It is never estimated.
+
+### Tokenized value
+
+Every share issued, sold or not, at the current share price. For TFW_001:
+100 shares × 50 USDC = 5,000 USDC. This is the size of what has been
+tokenized; TVL is the part investors hold.
+
+### Holders
+
+Distinct addresses holding a positive balance of at least one asset. An address
+holding two assets counts once. The sale contracts, the operator account and
+liquidity venues are not holders.
+
+### Transactions
+
+The on-chain operations the platform indexes:
+
+| Kind | Counted when |
+|---|---|
+| Trade | A purchase or a buyback on a sale contract is indexed |
+| Revenue payment | A holder's line is paid, by the Stellar Disbursement Platform or by the distributor contract |
+| Bridge transfer | A CCTP transfer has been minted on Stellar |
+| Fiat operation | A deposit or a withdrawal through an anchor has completed |
+
+A revenue payment that failed, or that is still waiting to be claimed, is not
+counted.
+
+### Trading volume
+
+USDC that changed hands in purchases and buybacks of shares. Secondary-market
+swaps will be added when the pools are live.
+
+### Revenue distributed
+
+USDC of revenue that has reached holders. Amounts allotted but not yet claimed
+are not included.
+
+### Bridged, and fiat deposits and withdrawals
+
+Bridged: USDC minted on Stellar by CCTP transfers the platform relayed.
+Fiat: the USDC leg of completed anchor operations — what arrived on a deposit,
+what left on a withdrawal.
+
+## History
+
+One row is kept per UTC day, holding the figures at the end of that day. TVL
+and holders are point-in-time values. Transactions, volume and revenue
+distributed are running totals since the indexer started.
+
+## Known limits
+
+- **Before the indexer.** The indexer started in August 2026. Stellar RPC
+  keeps only a few days of events, so earlier purchases are not in the trade
+  count or the volume. Balances are unaffected: they are read from the token
+  contract, not rebuilt from history.
+- **Freshness.** The indexer reads the chain every 30 minutes and the API
+  caches for one minute.
+- **Share price.** If the sale contract cannot be read, the price falls back to
+  the asset's configured price.

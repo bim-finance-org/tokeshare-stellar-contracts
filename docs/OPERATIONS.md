@@ -210,6 +210,10 @@ stellar contract invoke --id "$DISTRIBUTOR_ID" --source-account "$ADMIN_SECRET" 
   bump_cycle --cycle_id 3
 ```
 
+The contracts themselves (instance and Wasm code) pay rent too, and are
+archived when it runs out. The platform's worker pays it ahead of time; see
+*Contract rent* in [`platform/operations.md`](platform/operations.md#contract-rent).
+
 ### Inspecting a cycle
 
 ```bash
