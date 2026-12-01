@@ -189,12 +189,12 @@ maximum 365). Definitions are in [metrics.md](metrics.md).
     "liquidityUsdc": "0",
     "tokenizedValueUsdc": "5000",
     "holders": 2,
-    "transactions": 10,
+    "transactions": 9,
     "volumeUsdc": "7.95",
     "distributedUsdc": "3",
     "bridgedUsdc": "0",
-    "rampedUsdc": "123.45",
-    "transactionBreakdown": { "trades": 4, "distributions": 5, "bridgeTransfers": 0, "rampOperations": 1 }
+    "rampedUsdc": "0",
+    "transactionBreakdown": { "trades": 4, "distributions": 5, "bridgeTransfers": 0, "rampOperations": 0 }
   },
   "assets": [
     {
@@ -222,7 +222,7 @@ maximum 365). Definitions are in [metrics.md](metrics.md).
       "tvlUsdc": "7.5",
       "tokenizedValueUsdc": "5000",
       "holders": 2,
-      "transactions": 10,
+      "transactions": 9,
       "volumeUsdc": "7.95",
       "distributedUsdc": "3"
     }
@@ -230,6 +230,9 @@ maximum 365). Definitions are in [metrics.md](metrics.md).
   "definitions": { "tvl": "…", "holders": "…", "transactions": "…", "volume": "…" }
 }
 ```
+
+`rampedUsdc` and `rampOperations` count completed alfredpay bank payouts only
+(see [metrics.md](metrics.md#bridged-and-bank-payouts)).
 
 `history` holds one row per UTC day, the values at the end of that day.
 `transactions`, `volumeUsdc` and `distributedUsdc` are running totals, not

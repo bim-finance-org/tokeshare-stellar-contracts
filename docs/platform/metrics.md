@@ -47,7 +47,7 @@ The on-chain operations the platform indexes:
 | Trade | A purchase or a buyback on a sale contract is indexed |
 | Revenue payment | A holder's line is paid, by the Stellar Disbursement Platform or by the distributor contract |
 | Bridge transfer | A CCTP transfer has been minted on Stellar |
-| Fiat operation | A deposit or a withdrawal through an anchor has completed |
+| Bank payout | A payout through alfredpay has completed |
 
 A revenue payment that failed, or that is still waiting to be claimed, is not
 counted.
@@ -62,11 +62,17 @@ swaps will be added when the pools are live.
 USDC of revenue that has reached holders. Amounts allotted but not yet claimed
 are not included.
 
-### Bridged, and fiat deposits and withdrawals
+### Bridged, and bank payouts
 
 Bridged: USDC minted on Stellar by CCTP transfers the platform relayed.
-Fiat: the USDC leg of completed anchor operations — what arrived on a deposit,
-what left on a withdrawal.
+
+Bank payouts: USDC paid out to bank accounts through alfredpay. The amount and
+the completion are read by the server from alfredpay.
+
+Cash deposits and withdrawals through MoneyGram are not counted yet. The app
+only mirrors what the investor's browser reports about them, and a published
+figure must not rest on client-reported data. They will be added once each
+operation is checked against its transaction on-chain.
 
 ## History
 
