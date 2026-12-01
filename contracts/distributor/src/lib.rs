@@ -409,10 +409,7 @@ fn bump_instance(env: &Env) {
 /// Read a required config value from instance storage. Every key is written by
 /// the constructor, so a missing key means the contract was never initialized —
 /// fail with a typed error instead of an opaque `unwrap` panic.
-fn load_instance<V: soroban_sdk::TryFromVal<Env, soroban_sdk::Val>>(
-    env: &Env,
-    key: &DataKey,
-) -> V {
+fn load_instance<V: soroban_sdk::TryFromVal<Env, soroban_sdk::Val>>(env: &Env, key: &DataKey) -> V {
     env.storage()
         .instance()
         .get(key)

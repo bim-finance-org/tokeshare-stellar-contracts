@@ -26,6 +26,7 @@ buyable share.
 | [`docs/ADDING-AN-ASSET.md`](docs/ADDING-AN-ASSET.md) | **How to tokenize a new asset**, step by step |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How the contracts are built and why |
 | [`docs/OPERATIONS.md`](docs/OPERATIONS.md) | Running a live asset: compliance, pricing, buyback, funds |
+| [`docs/platform/`](docs/platform/README.md) | **The platform around the contracts**: architecture, compliance model, integrations (MoneyGram, alfredpay, Stellar Disbursement Platform, CCTP, Soroswap, Aquarius), public API, metrics, operations |
 
 ## Quick start
 
@@ -109,6 +110,24 @@ Deploy with [`scripts/deploy-distributor.sh <network>`](scripts/deploy-distribut
 
 ## Deployed instances
 
+### Revenue distributor — mainnet
+
+One global instance serves every asset (cycles are keyed by token + cycle id).
+Deployed 2026-08-23.
+
+| | |
+|---|---|
+| Distributor | [`CD5G6SFEJZOIADCGKFNZ3HPX3RCHHUVBQLJG3XRMGE3ENNTGWKEDSYJE`](https://stellar.expert/explorer/public/contract/CD5G6SFEJZOIADCGKFNZ3HPX3RCHHUVBQLJG3XRMGE3ENNTGWKEDSYJE) |
+| Admin (operator) | `GCBHFIQNNXYC6AVKCFAC3I6EN3E2ZDNBIQ6RUSZDS2IMYVRXAWZH3OYZ` |
+| Payment asset | USDC (Circle) SAC `CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75` |
+| Distributor wasm hash | `2b1b00bf60620c54ff0b068a883471a1fb5b1e8be5527c0bd7f68885683b0fc9` |
+
+**Cycle #0** (pilot, 2026-08-23) — 1 USDC distributed to TFW_001 holders,
+Merkle root `53f95f47…75c2` anchored at snapshot ledger 64 088 554, fully
+settled in one push batch:
+[create_cycle](https://stellar.expert/explorer/public/tx/0013af5a73908a15a1e4ded03a9216ac155e8a147111c708926eac0ce59ecd52)
+· [distribute_for](https://stellar.expert/explorer/public/tx/e551a6bd3d4e334d5651b1e4d2c3212ce69ff5b4c821983dda9e592cf3c32188).
+
 ### TFW_001 — mainnet
 
 A quad (transport vehicle) tokenized into 100 shares at 50 USDC.
@@ -154,7 +173,10 @@ estimated:
 | Deploy a token instance + allowlist + mint | ~0.8 XLM | ~0.30 XLM |
 | Upload the sale wasm (11 721 B) | — | **14.98 XLM** |
 | Deploy a sale + allowlist + fund inventory | ~0.3 XLM | ~0.12 XLM |
+| Upload the distributor wasm (13 102 B) + deploy | — | **~14.2 XLM** |
 | One allowlist / lifecycle call | ~0.01 XLM | ~0.03 XLM |
+| `create_cycle` (deposit + root) | — | ~0.10 XLM |
+| `distribute_for` (per batch) | — | ~0.03 XLM |
 
 **The upload is paid once per wasm, not per asset.** A second asset reuses the
 same hash and pays only for its instance — a fraction of an XLM. Budget the big
