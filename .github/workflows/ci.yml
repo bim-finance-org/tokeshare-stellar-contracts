@@ -38,3 +38,24 @@ jobs:
 
       - name: Check the shell pipeline parses
         run: bash -n scripts/*.sh
+
+  # The repository must keep producing the binaries that run on mainnet:
+  # rebuild the three contracts with the pinned toolchain and compare hashes.
+  verify-deployed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install stellar-cli
+        uses: stellar/stellar-cli@v26.0.0
+
+      - name: Rebuild and compare with the deployed hashes
+        run: scripts/verify-deployed.sh
+
+      # Reads the binaries from a public RPC: informative, never blocking.
+      - name: Compare with the binaries on mainnet
+        continue-on-error: true
+        run: scripts/verify-deployed.sh --onchain
+
