@@ -1,0 +1,21 @@
+# Workspace the mainnet sale contract was built in (August 2026), kept so the
+# deployed binary can be rebuilt bit for bit. Not a workspace of this
+# repository: scripts/verify-deployed.sh copies it, with its Cargo.lock, next
+# to a copy of contracts/sale. See docs/REPRODUCIBLE-BUILDS.md.
+
+[workspace]
+resolver = "2"
+members = ["contracts/*"]
+
+[workspace.dependencies]
+soroban-sdk = "26"
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true
