@@ -36,6 +36,7 @@ first.
       "address": "CAFYUWC2U7GX4DNG6JRZLPYDNXDOLJNHP5RWVAMOTOA5QO75N4B56X45",
       "balance": "998500000",
       "isSaleInventory": true,
+      "venue": null,
       "updatedAt": "2026-11-29T19:20:36.472Z"
     }
   ]
@@ -43,18 +44,22 @@ first.
 ```
 
 `isSaleInventory` is true for the sale contract: its balance is unsold
-inventory, not an investor's holding.
+inventory, not an investor's holding. `venue` is `soroswap` or `aquarius` for
+a liquidity pool, which holds shares without being an investor either, and
+`null` for every other address.
 
 ### `GET /assets/{slug}/activity`
 
-Recent purchases and buybacks, newest first. `?limit=` sets the page size
-(default 50, maximum 100).
+Recent trades, newest first: purchases and buybacks on the sale contract, and
+swaps on the liquidity pools. `?limit=` sets the page size (default 50,
+maximum 100).
 
 ```json
 {
   "trades": [
     {
       "kind": "buy",
+      "venue": "sale",
       "address": "GAXTFJ7YDG6CZPGPMIDMLBDYLSEYVATJA4IT7KMH6VV73BX53DQQRSKX",
       "shares": "1000000",
       "usdc": "50000000",
@@ -66,8 +71,37 @@ Recent purchases and buybacks, newest first. `?limit=` sets the page size
 }
 ```
 
-`kind` is `buy` or `sell`. `usdc` is `null` until the payment leg of the
-transaction has been matched.
+`kind` is `buy` or `sell`, from the investor's side. `venue` is where the trade
+executed: `sale`, `soroswap` or `aquarius`. `usdc` can be `null` on rows
+indexed before December 2026, when a payment leg was not matched.
+
+### `GET /assets/{slug}/pools`
+
+The liquidity pools of an asset: what each holds and the share price that
+follows from it, as last read from the chain by the indexer.
+
+```json
+{
+  "pools": [
+    {
+      "venue": "soroswap",
+      "label": "Soroswap",
+      "poolAddress": "CB2EDQIP6FF7YDXEE46DALBCSXPQ2AWOAVW6GRQ4YR3CN7QJQ3WX7YFD",
+      "routerAddress": "CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH",
+      "feeBps": 30,
+      "shares": "10000000",
+      "usdc": "500029744",
+      "price": "500029744",
+      "updatedAt": "2026-12-02T10:09:48.510Z"
+    }
+  ]
+}
+```
+
+`shares` and `usdc` are the pool's reserves. `price` is USDC base units per
+whole share (`usdc × 10⁷ / shares`): the pool's current price, before the
+price impact and the fee of a trade. The three are `null` until the indexer
+has read the pool once. `feeBps` is the swap fee in basis points.
 
 ### `GET /assets/{slug}/distributions`
 
@@ -182,11 +216,11 @@ maximum 365). Definitions are in [metrics.md](metrics.md).
 ```json
 {
   "network": "mainnet",
-  "updatedAt": "2026-12-01T12:30:00.000Z",
+  "updatedAt": "2026-12-02T12:30:00.000Z",
   "totals": {
-    "tvlUsdc": "7.5",
+    "tvlUsdc": "207.5",
     "investorHoldingsUsdc": "7.5",
-    "liquidityUsdc": "0",
+    "liquidityUsdc": "200",
     "tokenizedValueUsdc": "5000",
     "holders": 2,
     "transactions": 9,
@@ -206,7 +240,8 @@ maximum 365). Definitions are in [metrics.md](metrics.md).
       "totalShares": 100,
       "sharesHeld": "0.15",
       "holders": 2,
-      "tvlUsdc": "7.5",
+      "tvlUsdc": "207.5",
+      "liquidityUsdc": "200",
       "tokenizedValueUsdc": "5000",
       "trades": 4,
       "volumeUsdc": "7.95",
@@ -218,8 +253,8 @@ maximum 365). Definitions are in [metrics.md](metrics.md).
   ],
   "history": [
     {
-      "day": "2026-12-01",
-      "tvlUsdc": "7.5",
+      "day": "2026-12-02",
+      "tvlUsdc": "207.5",
       "tokenizedValueUsdc": "5000",
       "holders": 2,
       "transactions": 9,
@@ -227,9 +262,12 @@ maximum 365). Definitions are in [metrics.md](metrics.md).
       "distributedUsdc": "3"
     }
   ],
-  "definitions": { "tvl": "…", "holders": "…", "transactions": "…", "volume": "…" }
+  "definitions": { "tvl": "…", "liquidity": "…", "holders": "…", "transactions": "…", "volume": "…" }
 }
 ```
+
+`tvlUsdc` is `investorHoldingsUsdc` plus `liquidityUsdc`, in the totals and
+per asset.
 
 `rampedUsdc` and `rampOperations` count completed alfredpay bank payouts only
 (see [metrics.md](metrics.md#bridged-and-bank-payouts)).

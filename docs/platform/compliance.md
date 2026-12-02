@@ -43,8 +43,8 @@ allowlist, and nothing else is.
 |---|---|---|
 | Soroswap pair | Yes, its reserves | Yes |
 | Soroswap router | No: transfers go straight between the user and the pair | No |
-| Aquarius pool | Yes, its reserves | Yes, once created |
-| Aquarius router | Yes, for the duration of a swap, on the way in and out | Yes |
+| Aquarius pool | Yes, its reserves | Yes |
+| Aquarius router | Only in a swap that crosses several pools; a swap on one pool moves tokens straight between the user and the pool | Yes |
 
 The consequence is the one that matters: a pool can only hand shares to an
 allowlisted address. Trading on a third-party interface does not get around

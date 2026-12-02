@@ -23,8 +23,12 @@ TVL = Σ over assets ( shares held by investors × current share price )
 - **Shares held by investors** excludes the sale contract, the operator
   account and liquidity venues. Unsold inventory is not value locked.
 - **Current share price** is read from the sale contract.
-- **Liquidity in pools** is reported as zero until the secondary market is
-  live and its pool reserves are indexed. It is never estimated.
+- **Liquidity in pools** is what the secondary-market pools hold: their USDC,
+  plus their shares at the current share price. Reserves are read from the
+  pool contracts. Shares in a pool are counted here, not as investor holdings.
+  The pools were opened by the operator, so this part of the TVL is the
+  platform's own liquidity; the page and the API report it separately
+  (`investorHoldingsUsdc`, `liquidityUsdc`).
 
 ### Tokenized value
 
@@ -44,18 +48,20 @@ The on-chain operations the platform indexes:
 
 | Kind | Counted when |
 |---|---|
-| Trade | A purchase or a buyback on a sale contract is indexed |
+| Trade | A purchase or a buyback on a sale contract, or a swap on a liquidity pool, is indexed |
 | Revenue payment | A holder's line is paid, by the Stellar Disbursement Platform or by the distributor contract |
 | Bridge transfer | A CCTP transfer has been minted on Stellar |
 | Bank payout | A payout through alfredpay has completed |
 
 A revenue payment that failed, or that is still waiting to be claimed, is not
-counted.
+counted. Neither is a trade made by the operator account: it trades to open
+and test the pools, which is not market activity. A liquidity deposit or
+withdrawal is not a trade.
 
 ### Trading volume
 
-USDC that changed hands in purchases and buybacks of shares. Secondary-market
-swaps will be added when the pools are live.
+USDC that changed hands in purchases and buybacks of shares and in swaps on
+the liquidity pools. Trades made by the operator account are left out.
 
 ### Revenue distributed
 
@@ -86,6 +92,9 @@ distributed are running totals since the indexer started.
   keeps only a few days of events, so earlier purchases are not in the trade
   count or the volume. Balances are unaffected: they are read from the token
   contract, not rebuilt from history.
+- **Before pool indexing.** Pool swaps are indexed from 2 December 2026. The
+  operator's four test swaps of 1 December are not in the database; they would
+  not count in any case.
 - **Freshness.** The indexer reads the chain every 30 minutes and the API
   caches for one minute.
 - **Share price.** If the sale contract cannot be read, the price falls back to

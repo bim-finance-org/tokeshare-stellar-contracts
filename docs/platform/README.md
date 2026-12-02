@@ -41,8 +41,8 @@ As of 1 December 2026, on Stellar mainnet.
 | Bank withdrawals in Mexican pesos (alfredpay) | Live |
 | Public metrics page and API | Live |
 | Contract rent paid by the platform | Live |
-| USDC from Base and Polygon with Circle CCTP | Deployed, disabled until the mainnet pilot is done |
-| Secondary market on Soroswap and Aquarius | Planned; pool contracts are already allowlisted on the token |
+| USDC from Base and Polygon with Circle CCTP | Live |
+| Secondary market: TFW_001/USDC pools on Soroswap and Aquarius | Live |
 
 ## Mainnet addresses
 
@@ -53,6 +53,8 @@ As of 1 December 2026, on Stellar mainnet.
 | Revenue distributor | [`CD5G6SFEJZOIADCGKFNZ3HPX3RCHHUVBQLJG3XRMGE3ENNTGWKEDSYJE`](https://stellar.expert/explorer/public/contract/CD5G6SFEJZOIADCGKFNZ3HPX3RCHHUVBQLJG3XRMGE3ENNTGWKEDSYJE) |
 | Operator account (admin, minter, treasury, fee sponsor) | [`GCBHFIQNNXYC6AVKCFAC3I6EN3E2ZDNBIQ6RUSZDS2IMYVRXAWZH3OYZ`](https://stellar.expert/explorer/public/account/GCBHFIQNNXYC6AVKCFAC3I6EN3E2ZDNBIQ6RUSZDS2IMYVRXAWZH3OYZ) |
 | Disbursement account (Stellar Disbursement Platform) | [`GDKY6DB53WHFGGKBFPT6VDIGD7QTUPAOZFHONVPXTXXUVGFRLUV24WAQ`](https://stellar.expert/explorer/public/account/GDKY6DB53WHFGGKBFPT6VDIGD7QTUPAOZFHONVPXTXXUVGFRLUV24WAQ) |
+| TFW_001/USDC pool on Soroswap | [`CB2EDQIP6FF7YDXEE46DALBCSXPQ2AWOAVW6GRQ4YR3CN7QJQ3WX7YFD`](https://stellar.expert/explorer/public/contract/CB2EDQIP6FF7YDXEE46DALBCSXPQ2AWOAVW6GRQ4YR3CN7QJQ3WX7YFD) |
+| TFW_001/USDC pool on Aquarius | [`CAEQUO3IEET7ETQKNTJBOM56YVBCJGEJRMMGDL3P57AIF2L2MVAOVS5N`](https://stellar.expert/explorer/public/contract/CAEQUO3IEET7ETQKNTJBOM56YVBCJGEJRMMGDL3P57AIF2L2MVAOVS5N) |
 | Payment asset | USDC (Circle), contract `CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75` |
 
 Third-party contracts the platform calls are listed in
