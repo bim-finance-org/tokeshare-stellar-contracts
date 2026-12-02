@@ -28,6 +28,7 @@ flowchart LR
     TOK[RWA token]
     SALE[Sale]
     DIST[Distributor]
+    POOLS[Liquidity pools<br/>Soroswap · Aquarius]
   end
 
   SDP[Stellar Disbursement<br/>Platform]
@@ -38,6 +39,8 @@ flowchart LR
   O --> ADM
   UI --> SALE
   UI --> RELAY --> DIST
+  RELAY --> POOLS
+  POOLS --> TOK
   ADM --> DIST
   ADM --> SDP --> I
   IDX --> TOK
@@ -56,6 +59,7 @@ flowchart LR
 | **RWA token** | One SEP-41 contract per asset. Allowlist, blocklist, freeze, pause and a supply cap. |
 | **Sale** | One per asset. Sells shares at a fixed USDC price, buys them back at a fixed price minus a fee, and allowlists a buyer on their first purchase. |
 | **Distributor** | One per network, shared by every asset. Holds the USDC of a distribution cycle and pays a holder who presents a valid Merkle proof. |
+| **Liquidity pools** | Third-party contracts: one Soroswap pair and one Aquarius pool per listed asset, against USDC. They are the secondary market. |
 | **Web app** | The marketplace, the investor portfolio, the operator console and the HTTP API. |
 | **Indexer worker** | A long-running process. Reads contract events, keeps the database in step with the chain, follows payments in flight and pays contract rent. |
 | **Database** | State derived from the chain (holders, trades, distribution lines), plus the plan of each distribution. Never configuration: the asset registry is in the app's source. |
@@ -71,8 +75,8 @@ The worker polls the RPC every 30 minutes and works in two idempotent phases:
 1. **Fetch.** Every event of our contracts since the cursor is stored raw,
    keyed by its RPC event id, so fetching a range twice is harmless.
 2. **Derive.** Unprocessed events are applied once each: the set of addresses
-   that touched a token, the purchases and buybacks, the state of distribution
-   cycles.
+   that touched a token, the purchases and buybacks, the swaps on the
+   liquidity pools, the state of distribution cycles.
 
 Balances are never rebuilt by replaying transfers. The events give the set of
 addresses; each balance is then read from the token contract by simulation.
@@ -93,6 +97,21 @@ set has to be re-seeded by hand.
 3. The sale contract allowlists the buyer on the token if needed, takes the
    USDC and delivers the shares, atomically.
 4. At its next pass the indexer records the purchase and the new holder.
+
+### Trading on the secondary market
+
+1. The investor enters an amount to buy or to sell.
+2. The app asks the sale contract and the two liquidity pools for a quote and
+   proposes the best one, with its price impact and the minimum received.
+3. For a pool, the investor signs a swap on the protocol's router. The sponsor
+   relay pays its network fee. The swap reverts if the output would fall below
+   the minimum shown.
+4. At its next pass the indexer records the trade with the venue it executed
+   on, and re-reads the pool's reserves.
+
+A pool can only deliver shares to an allowlisted address, so a first purchase
+goes through the sale contract. Details in
+[integrations.md](integrations.md#soroswap-and-aquarius--secondary-market).
 
 ### Distributing revenue
 
@@ -127,9 +146,10 @@ A holder without a USDC trustline at distribution time claims later.
 4. The app sends the signed transaction to the sponsor relay, which wraps it in
    a fee-bump transaction paid by the platform. The holder needs no XLM.
 
-The relay accepts exactly two transaction shapes: a claim on our distributor,
-or a USDC trustline. Anything else is refused, so it cannot be used as an open
-fee sponsor.
+The relay accepts a short list of exact transaction shapes: a claim on our
+distributor, a USDC trustline, or a swap of a listed asset on its own pool for
+the account that signed it. Anything else is refused, so it cannot be used as
+an open fee sponsor.
 
 ### Fiat in and out
 
@@ -143,7 +163,7 @@ Details in [integrations.md](integrations.md).
 
 ### Bringing USDC from an EVM chain
 
-1. The investor burns USDC on Base with Circle CCTP, naming their Stellar
+1. The investor burns USDC on Base or Polygon with Circle CCTP, naming their Stellar
    address as the recipient.
 2. The app registers the burn. From then on the browser can be closed.
 3. When Circle has attested the burn, the worker finalizes it on Stellar. The

@@ -87,8 +87,8 @@ disabled.
 
 ## Circle CCTP — USDC from EVM chains
 
-Status: **deployed, disabled until the mainnet pilot is done**. Base first,
-Polygon next.
+Status: **live on mainnet** since 1 December 2026. Transfers have been
+executed from Base and from Polygon.
 
 Stellar is CCTP domain 27. A transfer to a Stellar account must go through
 Circle's `CctpForwarder` contract:
@@ -128,20 +128,55 @@ mainnet. CCTP amounts carry six decimals; Stellar USDC has seven.
 
 ## Soroswap and Aquarius — secondary market
 
-Status: **planned**. The contracts that will hold shares are already on the
-token's allowlist (see [compliance.md](compliance.md#liquidity-venues)).
+Status: **live on mainnet** since 1 December 2026. TFW_001 trades against USDC
+on two liquidity pools, each opened with 1 share and 50 USDC.
 
 | | Mainnet |
 |---|---|
+| Soroswap pair TFW_001/USDC | `CB2EDQIP6FF7YDXEE46DALBCSXPQ2AWOAVW6GRQ4YR3CN7QJQ3WX7YFD` |
 | Soroswap router | `CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH` |
-| Soroswap pair TFW_001/USDC (address is deterministic; not created yet) | `CB2EDQIP6FF7YDXEE46DALBCSXPQ2AWOAVW6GRQ4YR3CN7QJQ3WX7YFD` |
+| Aquarius pool TFW_001/USDC (standard pool, 0.30 % fee) | `CAEQUO3IEET7ETQKNTJBOM56YVBCJGEJRMMGDL3P57AIF2L2MVAOVS5N` |
 | Aquarius router | `CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK` |
 
-The app will call each protocol's router directly and compare three prices
-for every trade: the Soroswap pool, the Aquarius pool, and the primary sale.
-While the sale still has inventory at a fixed price, buying there is cheaper
-than buying from a pool, so the pools mainly serve holders who want to sell.
+Both pools and the Aquarius router are on the token's allowlist
+(see [compliance.md](compliance.md#liquidity-venues)).
 
-Pool reserves and trades will be indexed from the protocols' own events
-(`SoroswapPair` `swap` and `sync`; the Aquarius router's `swap` and the pool's
-`update_reserves`), which carry the trader's address and the amounts.
+### Best price across three venues
+
+For the amount a trader enters, the app asks three venues for a quote and
+proposes the best one; the trader can pick another.
+
+| Venue | Quote read from | Fee |
+|---|---|---|
+| Primary sale | The sale contract: fixed price when buying, `quote_sell` when selling | None when buying; the buyback fee when selling |
+| Soroswap | `router_get_amounts_out` on the router | 0.30 % |
+| Aquarius | `estimate_swap` on the pool | 0.30 % |
+
+While the sale still has inventory at a fixed price, buying there is cheaper
+than buying from a pool, so the pools mainly serve holders who want to sell:
+the buyback pays a fixed price minus its fee and only as far as it is funded.
+
+For a pool trade the app shows the price obtained, the price impact, and the
+minimum received for the trader's slippage tolerance. That minimum is passed
+to the contract, which reverts below it. With pools this small, a large trade
+moves the price a lot; from a 15 % impact the trader has to confirm it.
+
+### How a swap executes
+
+The app calls each protocol's router directly:
+`swap_exact_tokens_for_tokens` on Soroswap, `swap` on Aquarius. The Soroswap
+aggregator is not used: it takes its commission in the input token, which
+would require allowlisting its treasury on the share token.
+
+The trader signs the swap. The platform's relay then wraps it in a fee-bump
+transaction and pays the network fee, so a wallet holding no XLM can trade.
+The relay only accepts a swap of a listed asset against USDC, on that asset's
+pool, for the account that signed it.
+
+### Indexing
+
+A swap is recognised from the token transfers of its transaction, the same way
+on both protocols: shares leaving a pool while USDC enters it is a purchase;
+the reverse is a sale; both moving the same way is a liquidity deposit or
+withdrawal, which is not a trade. Pool reserves are read from the pool
+contracts after each indexer pass.

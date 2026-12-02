@@ -38,6 +38,26 @@ Liquidity venues must be registered in the app before they hold shares, so
 that they are excluded from snapshots. Do not run a round between funding a
 new pool and deploying its address.
 
+## Liquidity pools
+
+The two TFW_001/USDC pools were opened by the operator account, which holds
+their liquidity shares. Each step is one command of the app's
+`npm run stellar:pools` script, which simulates and prints the call unless
+`--yes` is given.
+
+Opening a pool for a new asset, in this order:
+
+1. Allowlist the future pool address on the token. A Soroswap pair address is
+   known in advance (`router_pair_for`); an Aquarius pool address is returned
+   by `init_standard_pool`, which costs a creation fee in AQUA.
+2. Add the pool address to the app's venues registry and deploy the app and
+   the indexer worker.
+3. Deposit the liquidity.
+
+Shares held by a pool earn no revenue. Aquarius keeps part of the swap fees
+inside the pool for the protocol; the part denominated in an allowlisted
+token can only be withdrawn to an allowlisted address.
+
 ## Contract rent
 
 Soroban charges rent on a contract's instance and its Wasm code. Each entry

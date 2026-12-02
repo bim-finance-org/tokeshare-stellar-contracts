@@ -71,7 +71,9 @@ paid out of the float minus a fee that goes to the treasury.
 The buyback is only as open as the contract is funded. `buyback_available()`
 reports how many shares can be bought back right now, so a front end can show
 the real state instead of letting someone sign a transaction that cannot
-succeed. There is **no secondary market** — no order book, no peer listing.
+succeed. The sale contract itself has no order book and no peer listing; a
+secondary market exists next to it, on two liquidity pools (see
+[`docs/platform/integrations.md`](docs/platform/integrations.md#soroswap-and-aquarius--secondary-market)).
 
 The sale also allowlists buyers automatically (when `auto_allow` is on and it
 holds the token's admin role), so compliance machinery exists without blocking
